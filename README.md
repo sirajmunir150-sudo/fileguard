@@ -25,6 +25,13 @@ make dev
 ```
 Open the Vite URL printed by the frontend (normally `http://localhost:5173`). The API runs on `http://localhost:8000`; interactive Swagger is at `/docs`. The API initializes a local SQLite database and seeds it on first start.
 
+### Easiest user test
+1. Open the dashboard and click **Try safe demo** on Overview.
+2. FileGuard analyzes a made-up `invoice_update.pdf.exe` record and shows the decision, score, and reasons.
+3. Try **Workflow Visualizer → Run sample** for the animated stages, or **Logs Explorer** to search the seeded records.
+
+No file upload, internet download, or malware sample is needed. For an API check, open `http://localhost:8000/docs` and try `POST /api/analyze` with a made-up SHA-256 string (`a` repeated 64 times).
+
 Alternatively run the container stack:
 ```bash
 make docker-up

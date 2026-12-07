@@ -5,15 +5,22 @@
 > **Safety:** No real malware or suspicious file is created, fetched, or run. URLs use `example.com`/`.test`; hashes and events are synthetic. FileGuard evaluates metadata only and is not antivirus or a malware verdict service.
 
 ## Product overview
-FileGuard combines three layers—source reputation, SHA-256 registry status, and risk-based approval—into an auditable decision. A dark-first responsive security console provides six workflows: Overview, Logs Explorer, Quarantine Queue, Workflow Visualizer, Rule Tuner, and Reports & Insights.
+FileGuard combines three layers—source reputation, SHA-256 registry status, and risk-based approval—into an auditable decision. A responsive light-default security console provides six workflows: Overview, Logs Explorer, Quarantine Queue, Workflow Visualizer, Rule Tuner, and Reports & Insights.
 
 ### Highlights
 - Deterministic 10,000-record CSV + SQLite generator (seed `20261207`) with intentional edge cases.
 - Explainable YAML-configured 0–100 risk score; known-bad hashes are always Critical.
 - FastAPI endpoints for stats, logs, analysis, quarantine, rules, simulation, audit, and EDA.
 - Search/filter/pagination, investigation drawer, SHA-256 copy, CSV export, queue review, and dashboard charts.
-- Baseline evaluation: precision, recall, F1, FPR/FNR and confusion matrix.
+- Baseline evaluation: precision, recall, F1, FPR/FNR, confusion matrix, simulated review time, and tuned-vs-baseline comparison.
 - Docker Compose, Makefile, pytest, and GitHub Actions CI.
+
+## Dashboard screenshots
+The Playwright end-to-end suite captures the actual app pages in `docs/screenshots/`.
+
+![FileGuard overview](docs/screenshots/overview.png)
+
+Additional captures: [Logs](docs/screenshots/logs-explorer.png) · [Quarantine](docs/screenshots/quarantine.png) · [Workflow](docs/screenshots/workflow.png) · [Rule tuner](docs/screenshots/rule-tuner.png) · [Reports](docs/screenshots/reports-insights.png) · [Mobile overview](docs/screenshots/mobile-overview.png).
 
 ## Quick start (3 commands)
 Requirements: Python 3.11+, Node.js 20+.
@@ -61,7 +68,7 @@ flowchart LR
 See [workflow diagrams](docs/workflow.md), [risk assessment](docs/risk_assessment.md), [evaluation](reports/evaluation.md), [academic report](docs/final_report.md), and [presentation notes](docs/presentation_outline.md).
 
 ## API overview
-`GET /api/stats` · `GET /api/logs` · `GET /api/logs/{id}` · `POST /api/analyze` · `GET /api/quarantine` · `POST /api/quarantine/{id}/approve` · `POST /api/quarantine/{id}/reject` · `GET/PUT /api/rules` · `POST /api/simulate` · `GET /api/audit` · `GET /api/insights`.
+`GET /api/stats` · `GET /api/logs` · `GET /api/logs/export.csv` · `GET /api/logs/{id}` · `POST /api/analyze` · `GET /api/quarantine` · `POST /api/quarantine/{id}/approve` · `POST /api/quarantine/{id}/reject` · `GET/PUT /api/rules` · `POST /api/simulate` · `GET /api/audit` · `GET /api/insights`.
 
 ## Repository structure
 ```text
@@ -80,7 +87,7 @@ make test
 make lint
 cd frontend && npm run build
 ```
-Tests cover individual scoring rules, edge cases, API validation, logs, and simulation. CI runs backend tests/lint, frontend build, and frontend smoke test.
+Tests cover scoring rules, API validation, logs, CSV export, review actions, policy validation, and simulation. Frontend checks include Vitest and a Playwright end-to-end journey across all six pages, with automated screenshots saved under `docs/screenshots/`. Run `make test` to execute backend tests, frontend tests, and the browser smoke flow; Playwright starts the API and Vite server automatically.
 
 ## Assumptions
 - “Malicious” and “risky” labels are synthetic ground truth for coursework, not validated threat intelligence.
@@ -88,11 +95,11 @@ Tests cover individual scoring rules, edge cases, API validation, logs, and simu
 - Known-bad hash status overrides the computed score and blocks the item.
 - The sample high-risk case is represented via synthetic metadata, never by file contents.
 - Domain age, reputation, and unusual volume are generator-supplied signals, not live lookups.
-- The four-hour quarantine SLA is illustrative; review duration is not modeled from empirical data.
+- Review turnaround is a deterministic 1–4 hour estimate based on risk score; it is illustrative, not calibrated to real response data.
 - Reviewer identity is a demo actor, not authenticated authorization.
 
 ## Limitations and future work
-The dashboard's seven-day activity line is a clearly illustrative sample series; other EDA uses backend aggregates. Domain lookalike detection is a small heuristic. No actual scanning, URL retrieval, content inspection, identity provider, notification connector, or immutable audit store is implemented. For production, add RBAC, signed/versioned policies, secure external reputation sources, rigorous data validation, immutable audit storage, and isolated content-analysis services.
+The seven-day activity line and all EDA are derived from seeded synthetic records. Domain lookalike detection is a small heuristic. Review-time estimates are deterministic 1–4 hour policy simulations, not measured SLAs. No actual scanning, URL retrieval, content inspection, identity provider, notification connector, or immutable audit store is implemented. For production, add RBAC, signed/versioned policies, secure external reputation sources, rigorous data validation, immutable audit storage, and isolated content-analysis services.
 
 ## GitHub portfolio publication
 Initialize and publish to the student's own repository, then append the repository URL in the assignment row. Never commit personal/student contact details, real file samples, credentials, or production logs. Suggested milestones: `feat: add synthetic dataset and explainable risk engine`, `feat: add FastAPI workflow endpoints`, `feat: build FileGuard security dashboard`, `test: cover risk rules and API`, `docs: add workflow and evaluation reports`.
